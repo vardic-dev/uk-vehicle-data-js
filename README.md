@@ -1,5 +1,7 @@
 # UK vehicle data API for JavaScript
 
+[![CI](https://github.com/vardic-dev/uk-vehicle-data-js/actions/workflows/ci.yml/badge.svg)](https://github.com/vardic-dev/uk-vehicle-data-js/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+
 Look up any UK registration and get the DVLA record and full DVSA MOT history in one call, with mileage checks, an estimated ULEZ status and MOT and tax countdowns.
 
 ```js
@@ -60,6 +62,10 @@ Free plan: 100 lookups a month, no card needed. Paid plans start at £59 a month
 - Get a free key: https://vardic.dev/signup
 - API docs: https://vardic.dev/docs/vehicle
 - Python client: https://github.com/vardic-dev/uk-vehicle-data-python
+- Examples: [examples/](examples/)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Security: [SECURITY.md](SECURITY.md)
 
 ## Data
 
