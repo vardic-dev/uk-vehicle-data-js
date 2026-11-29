@@ -1,46 +1,70 @@
 # UK vehicle data API for JavaScript
 
-DVLA vehicle enquiry and DVSA MOT history in one call, from a UK registration. Each lookup also gives an estimated ULEZ / clean air zone status, mileage anomaly checks and MOT and tax expiry countdowns. You can add webhooks that fire before MOT or tax runs out.
-
-- No dependencies. Works on Node 18+, Deno, Bun and edge runtimes.
-- Free key in seconds, with 100 lookups a month: https://vardic.dev/signup
-- Docs: https://vardic.dev/docs/vehicle
-
-```sh
-npm install github:vardic-dev/uk-vehicle-data-js
-```
+Look up any UK registration and get the DVLA record and full DVSA MOT history in one call, with mileage checks, an estimated ULEZ status and MOT and tax countdowns.
 
 ```js
 import { VehicleData } from 'vardic-uk-vehicle-data';
 
-const api = new VehicleData({ apiKey: process.env.VARDIC_API_KEY });
+const api = new VehicleData(); // reads VARDIC_API_KEY
 const { data } = await api.lookup('AB12 CDE');
 
-console.log(data.make, data.model, data.colour);
+console.log(data.make, data.model, data.colour, data.fuelType);
 console.log('MOT expires', data.mot.expiryDate, `(${data.mot.daysUntilExpiry} days)`);
 console.log('Tax', data.tax.status, data.tax.dueDate);
 console.log('ULEZ (estimate)', data.cleanAirZone?.result);
 if (data.mileage.anomalyFound) console.warn(data.mileage.anomalies);
 ```
 
-A `vd_test_` key returns sandbox data for any registration and is not metered.
+## Install
 
-## Expiry webhooks
+```sh
+npm install github:vardic-dev/uk-vehicle-data-js
+```
+
+No dependencies. Needs a global `fetch`: Node 18+, Deno, Bun or an edge runtime.
+
+## What you get
+
+- **Vehicle record** from the DVLA: make, colour, fuel, engine size, CO2, Euro status, first registration, tax status and due date.
+- **MOT history** from the DVSA: every test with result, mileage, expiry and defects.
+- **Mileage checks**: readings over time, average miles a year and anomalies such as a reading that went down.
+- **Clean air zone estimate**: `likely_compliant`, `likely_non_compliant`, `uncertain` or `unknown`, with the basis for it.
+- **Bulk lookups** (`bulk`): up to 25 registrations in one call.
+- **Expiry webhooks** (`watch`): signed events before MOT or tax runs out, and when a new MOT test is recorded.
+
+## Sandbox key
+
+Every account gets a `vd_test_` key as well as a live key. It returns made-up data for any registration and is never counted. `ZZ99ZZZ` returns `vehicle_not_found` and `TL12OLD` returns an old diesel whose mileage went down.
+
+## Webhooks
 
 ```js
 await api.watch('AB12CDE', 'https://example.com/hooks/vardic', [30, 7, 1]);
 
-// In your webhook handler (use the raw body):
 import { verifyWebhook } from 'vardic-uk-vehicle-data';
 const ok = await verifyWebhook(rawBody, req.headers['vardic-signature'], process.env.VARDIC_WEBHOOK_SECRET);
 ```
 
+Watches need a live key. Pass the raw request body. Event types and payloads: https://vardic.dev/docs/webhooks
+
 ## Errors
 
-Failed calls throw `VardicApiError` with `status` and `code`, for example `vehicle_not_found` (404), `quota_exceeded` (429) or `upstream_unavailable` (503, not billed).
+Failed calls throw `VardicApiError` with `status` and `code`, for example `vehicle_not_found` (404), `quota_exceeded` (429) or `upstream_unavailable` (503). Calls that fail with 503 are not counted.
+
+## Pricing
+
+Free plan: 100 lookups a month, no card needed. Paid plans start at £59 a month for 2,000 lookups. See https://vardic.dev/pricing
+
+## Links
+
+- Get a free key: https://vardic.dev/signup
+- API docs: https://vardic.dev/docs/vehicle
+- Python client: https://github.com/vardic-dev/uk-vehicle-data-python
 
 ## Data
 
-Contains public sector information licensed under the Open Government Licence v3.0. This library is not affiliated with or endorsed by the DVLA or DVSA. Clean air zone results are estimates. Always check the official TfL or GOV.UK checker before relying on one.
+Contains public sector information licensed under the Open Government Licence v3.0. Not affiliated with or endorsed by the DVLA or DVSA. Clean air zone results are estimates: check the official TfL or GOV.UK vehicle checker before relying on one.
 
-MIT licence. Made by [Vardic](https://vardic.dev).
+## Licence
+
+MIT. Made by [Vardic](https://vardic.dev).

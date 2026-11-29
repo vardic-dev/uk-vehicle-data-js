@@ -41,8 +41,9 @@ export class VehicleData {
 export async function verifyWebhook(rawBody, header, secret, toleranceSecs = 300) {
   const parts = Object.fromEntries(String(header).split(',').map((p) => p.split('=')));
   if (!parts.t || !parts.v1 || Math.abs(Date.now() / 1000 - Number(parts.t)) > toleranceSecs) return false;
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${parts.t}.${rawBody}`));
+  const subtle = (globalThis.crypto ?? (await import('node:crypto')).webcrypto).subtle; // Node 18 has no global crypto
+  const key = await subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await subtle.sign('HMAC', key, new TextEncoder().encode(`${parts.t}.${rawBody}`));
   const hex = [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
   if (hex.length !== parts.v1.length) return false;
   let diff = 0; for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ parts.v1.charCodeAt(i);
