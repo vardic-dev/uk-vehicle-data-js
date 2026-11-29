@@ -1,11 +1,11 @@
 # UK vehicle data API for JavaScript
 
-[![CI](https://github.com/vardic-dev/uk-vehicle-data-js/actions/workflows/ci.yml/badge.svg)](https://github.com/vardic-dev/uk-vehicle-data-js/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+[![npm](https://img.shields.io/npm/v/@vardic/uk-vehicle-data)](https://www.npmjs.com/package/@vardic/uk-vehicle-data) [![CI](https://github.com/vardic-dev/uk-vehicle-data-js/actions/workflows/ci.yml/badge.svg)](https://github.com/vardic-dev/uk-vehicle-data-js/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 Look up any UK registration and get the DVLA record and full DVSA MOT history in one call, with mileage checks, an estimated ULEZ status and MOT and tax countdowns.
 
 ```js
-import { VehicleData } from 'vardic-uk-vehicle-data';
+import { VehicleData } from '@vardic/uk-vehicle-data';
 
 const api = new VehicleData(); // reads VARDIC_API_KEY
 const { data } = await api.lookup('AB12 CDE');
@@ -20,7 +20,7 @@ if (data.mileage.anomalyFound) console.warn(data.mileage.anomalies);
 ## Install
 
 ```sh
-npm install github:vardic-dev/uk-vehicle-data-js
+npm install @vardic/uk-vehicle-data
 ```
 
 No dependencies. Needs a global `fetch`: Node 18+, Deno, Bun or an edge runtime.
@@ -43,7 +43,7 @@ Every account gets a `vd_test_` key as well as a live key. It returns made-up da
 ```js
 await api.watch('AB12CDE', 'https://example.com/hooks/vardic', [30, 7, 1]);
 
-import { verifyWebhook } from 'vardic-uk-vehicle-data';
+import { verifyWebhook } from '@vardic/uk-vehicle-data';
 const ok = await verifyWebhook(rawBody, req.headers['vardic-signature'], process.env.VARDIC_WEBHOOK_SECRET);
 ```
 

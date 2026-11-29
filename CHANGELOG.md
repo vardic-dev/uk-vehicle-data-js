@@ -6,6 +6,11 @@ All notable changes to this package are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-11-29
+
+### Changed
+- Published on npm as `@vardic/uk-vehicle-data`.
+
 ## [1.0.1] - 2026-11-29
 
 ### Added
